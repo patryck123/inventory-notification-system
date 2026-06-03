@@ -1,73 +1,49 @@
-# Inventory Notification System
+# 📊 Inventory Notification System
 
-Sistema de controle de estoque com **alertas automáticos por mensageria (RabbitMQ)** e **cache com Redis**.
+Sistema de controle de estoque com alertas automáticos de baixo estoque via mensageria assíncrona.
 
-## Tecnologias
+## 📋 Sobre o Projeto
 
-- Java 17
-- Spring Boot 3.2
-- Spring Data JPA / Hibernate
-- Spring AMQP (RabbitMQ)
-- Spring Data Redis (cache)
-- MySQL 8
-- Maven
-- Docker / Docker Compose
-- Swagger / OpenAPI 3
+Backend para gerenciar o estoque de produtos de forma inteligente. Quando um produto atinge o nível mínimo de estoque, uma mensagem é enviada automaticamente via **RabbitMQ** para alertar o responsável. O sistema usa **Redis** como cache para otimizar as consultas mais frequentes.
 
-## Funcionalidades
+## ✨ Funcionalidades
 
-- CRUD de produtos com controle de estoque
-- Atualização de estoque via operações ADD e REMOVE
-- Alerta automático via RabbitMQ quando estoque cai abaixo do mínimo
-- Cache com Redis para consultas frequentes de produtos
-- Validação de dados com Bean Validation
-- Tratamento centralizado de exceções
+- ✅ Cadastrar produtos com estoque mínimo
+- ✅ Entrada e saída de estoque
+- ✅ Alerta automático quando estoque fica abaixo do mínimo (RabbitMQ)
+- ✅ Cache de consultas com Redis (TTL configurável)
+- ✅ Histórico de movimentações
+- ✅ Relatório de produtos com estoque baixo
+- ✅ Listagem de produtos com paginação
 
-## Como Executar
-
-### Com Docker (inicia todos os serviços automaticamente)
-
-```bash
-docker-compose up --build
-```
-
-Serviços disponíveis:
-- **API:** http://localhost:8083/swagger-ui.html
-- **RabbitMQ Dashboard:** http://localhost:15672 (guest/guest)
-- **MySQL:** localhost:3307
-
-## Fluxo de Notificação
-
-1. Produto é cadastrado com `minimumStock = 10`
-2. Operação `REMOVE` reduz o estoque
-3. Se `quantity <= minimumStock`, o sistema publica mensagem no RabbitMQ
-4. O consumer recebe e processa o alerta (log, e-mail, SMS, etc.)
-
-## Endpoints
+## 🔗 Endpoints
 
 | Método | Rota | Descrição |
 |--------|------|-----------|
-| POST | `/api/inventory/products` | Cadastrar produto |
-| GET | `/api/inventory/products` | Listar todos |
-| GET | `/api/inventory/products/{id}` | Buscar por ID |
-| GET | `/api/inventory/products/low-stock` | Produtos com estoque baixo |
-| PATCH | `/api/inventory/products/{id}/stock` | Atualizar estoque |
+| GET | `/api/inventory` | Listar produtos |
+| GET | `/api/inventory/{id}` | Buscar produto |
+| POST | `/api/inventory` | Cadastrar produto |
+| PUT | `/api/inventory/{id}` | Atualizar produto |
+| POST | `/api/inventory/{id}/add` | Adicionar ao estoque |
+| POST | `/api/inventory/{id}/remove` | Retirar do estoque |
+| GET | `/api/inventory/low-stock` | Produtos com estoque baixo |
 
-## Estrutura
+## 🛠️ Tecnologias
 
+- Java 17
+- Spring Boot 3.2
+- Spring AMQP (RabbitMQ)
+- Spring Data Redis
+- MySQL
+- Docker & Docker Compose
+- Lombok
+
+## ▶️ Como Executar
+
+```bash
+# Sobe MySQL, RabbitMQ e Redis
+docker-compose up -d
+./mvnw spring-boot:run
 ```
-src/main/java/com/patryck/inventory/
-├── controller/   # InventoryController
-├── service/      # InventoryService
-├── repository/   # ProductRepository
-├── entity/       # Product
-├── dto/          # ProductRequestDTO, StockUpdateDTO
-├── messaging/    # RabbitMQConfig, Producer, Consumer, Message
-└── exception/    # ProductNotFoundException, GlobalExceptionHandler
-```
 
-## Autor
-
-**Patryck Martins Langsdorff** — Desenvolvedor Java Back End Junior
-
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-patryck--martins--langsdorff-blue)](https://www.linkedin.com/in/patryck-martins-langsdorff)
+Painel RabbitMQ: `http://localhost:15672` (guest/guest)
